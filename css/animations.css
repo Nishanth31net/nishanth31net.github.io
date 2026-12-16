@@ -1,0 +1,193 @@
+/* Nishanth portfolio — motion layer only.
+   Replaces the original css/animations.css. Keep style.css unchanged. */
+
+/* Original hero entrance and floating icons, refined with a gentle stagger. */
+@keyframes nt-enter {
+    from { opacity: 0; translate: 0 12px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes nt-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+}
+@keyframes nt-orbit {
+    to { rotate: 360deg; }
+}
+@keyframes nt-orbit-reverse {
+    to { rotate: -360deg; }
+}
+@keyframes nt-monogram {
+    from { opacity: .35; scale: .94; }
+    to { opacity: 1; scale: 1; }
+}
+
+.hero-copy { animation: nt-enter .65s ease both; }
+.hero-visual { animation: nt-enter .8s .1s ease both; }
+.monogram { animation: nt-monogram .9s .15s ease both; }
+.floating { animation: nt-float 5s ease-in-out infinite; }
+.f2 { animation-delay: -1.5s; }
+.f3 { animation-delay: -3s; }
+
+.orbit-a { animation: nt-orbit 26s linear infinite; }
+.orbit-b { animation: nt-orbit-reverse 19s linear infinite; }
+.orbit-a::after, .orbit-b::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 10px var(--blue);
+    pointer-events: none;
+}
+.orbit-b::after {
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+}
+.hero-visual.nt-orbits-paused .orbit,
+.hero-visual.nt-orbits-paused .floating { animation-play-state: paused; }
+
+/* Compatibility with the original reveal code in main.js.
+   The optional motion add-on handles cards; the older code handles headings. */
+.reveal-ready {
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity .45s ease, translate .45s ease;
+}
+.reveal-ready.visible, .reveal-ready:focus-within {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* Cards animate once when entering the viewport.
+   Content is always present and usable if JavaScript is unavailable. */
+@keyframes nt-card-enter {
+    from { opacity: .2; translate: 0 12px; }
+    to { opacity: 1; translate: 0 0; }
+}
+.nt-reveal-in {
+    animation: nt-card-enter .5s cubic-bezier(.2,.65,.3,1) both;
+    animation-delay: var(--nt-reveal-delay, 0ms);
+}
+.nt-reveal-in:focus-within {
+    opacity: 1;
+    translate: 0 0;
+    animation: none;
+}
+
+/* Timeline line draws over the existing border without changing layout. */
+.timeline.nt-timeline {
+    position: relative;
+}
+.timeline.nt-timeline::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--blue);
+    transform: scaleY(0);
+    transform-origin: top;
+}
+/* ==========================================================
+   PORTFOLIO — SIX ADDITIONAL MOTION EFFECTS
+   Append once to the END of css/animations.css.
+   Existing colours, layouts and animations remain unchanged.
+   ========================================================== */
+
+/* 1. Pointer spotlight — a subtle highlight that never blocks interaction. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .nt-pointer-spotlight { position: relative; }
+    .nt-pointer-spotlight::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+            180px circle at var(--nt-spot-x, 50%) var(--nt-spot-y, 50%),
+            rgba(130, 186, 255, .12), transparent 75%
+        );
+        background: radial-gradient(
+            180px circle at var(--nt-spot-x, 50%) var(--nt-spot-y, 50%),
+            color-mix(in srgb, var(--blue) 15%, transparent), transparent 75%
+        );
+        opacity: 0;
+        transition: opacity .25s ease;
+    }
+    .nt-pointer-spotlight.nt-pointer-active::after { opacity: 1; }
+
+    /* 2. NT initials tilt; preserve the original static -5 degree rotation. */
+    .hero-visual.nt-parallax .monogram {
+        transform: perspective(900px)
+                   rotateX(var(--nt-tilt-x, 0deg))
+                   rotateY(var(--nt-tilt-y, 0deg))
+                   rotateZ(-5deg);
+        transition: transform .18s ease-out, background-color .25s ease,
+                    color .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    html.nt-theme-motion .hero-visual.nt-parallax .monogram {
+        transition: transform .18s ease-out, background-color .25s ease,
+                    color .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    /* 3. Featured-project gradient edge; no changes to box dimensions. */
+    @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+        .project.featured.nt-gradient-edge { position: relative; }
+        .project.featured.nt-gradient-edge::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            border-radius: inherit;
+            padding: 2px;
+            pointer-events: none;
+            background: linear-gradient(115deg, var(--line), var(--blue),
+                         var(--accent), var(--line), var(--blue));
+            background-size: 300% 100%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box,
+                          linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box,
+                  linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+        .project.featured.nt-gradient-edge:hover::before,
+        .project.featured.nt-gradient-edge:focus-within::before {
+            opacity: 1;
+            animation: nt-edge-shift 2.8s linear infinite;
+        }
+    }
+}
+@keyframes nt-edge-shift {
+    from { background-position: 0% 50%; }
+    to   { background-position: 300% 50%; }
+}
+
+/* 4. Theme button — two existing SVGs crossfade/rotate in the same box. */
+#theme.nt-theme-morph > .moon,
+#theme.nt-theme-morph > .sun {
+    display: grid;
+    place-items: center;
+    grid-area: 1 / 1;
+    pointer-events: none;
+    transition: opacity .26s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+}
+#theme.nt-theme-morph > .moon { opacity: 1; transform: rotate(0deg) scale(1); }
+#theme.nt-theme-morph > .sun { opacity: 0; transform: rotate(-55deg) scale(.65); }
+html[data-theme="light"] #theme.nt-theme-morph > .moon {
+    opacity: 0;
+    transform: rotate(55deg) scale(.65);
+}
+html[data-theme="light"] #theme.nt-theme-morph > .sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
