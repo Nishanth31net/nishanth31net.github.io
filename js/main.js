@@ -1,4 +1,95 @@
-/* Nishanth portfolio — optional motion add-on.
+// Restore original portfolio functionality
+(() => {
+    const root = document.documentElement;
+    const toggle = document.querySelector("#theme");
+
+    function updateTheme() {
+        const light = root.dataset.theme === "light";
+
+        toggle?.setAttribute("aria-pressed", String(light));
+        toggle?.setAttribute(
+            "aria-label",
+            `Switch to ${light ? "dark" : "light"} theme`
+        );
+
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", light ? "#e9e7f5" : "#080d18");
+    }
+
+    updateTheme();
+
+    toggle?.addEventListener("click", () => {
+        root.dataset.theme =
+            root.dataset.theme === "light" ? "dark" : "light";
+
+        try {
+            localStorage.setItem("nt-theme", root.dataset.theme);
+        } catch (_) {}
+
+        updateTheme();
+    });
+
+    // Mobile navigation
+    const menu = document.querySelector("#menu");
+    const nav = document.querySelector("#navlinks");
+
+    function closeMenu() {
+        nav?.classList.remove("open");
+        menu?.setAttribute("aria-expanded", "false");
+        menu?.setAttribute("aria-label", "Open navigation");
+    }
+
+    menu?.addEventListener("click", () => {
+        if (!nav) return;
+
+        const opened = nav.classList.toggle("open");
+        menu.setAttribute("aria-expanded", String(opened));
+        menu.setAttribute(
+            "aria-label",
+            opened ? "Close navigation" : "Open navigation"
+        );
+    });
+
+    nav?.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && nav?.classList.contains("open")) {
+            closeMenu();
+            menu?.focus();
+        }
+    });
+
+    // Dynamic footer year
+    const year = document.querySelector("#year");
+
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+
+    // Original section reveal
+    if (
+        "IntersectionObserver" in window &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+
+        document.querySelectorAll(".section-head").forEach(element => {
+            if (element.getBoundingClientRect().top > innerHeight) {
+                element.classList.add("reveal-ready");
+                observer.observe(element);
+            }
+        });
+    }
+})();/* Nishanth portfolio — optional motion add-on.
    Paste this entire block after existing js/main.js code. */
 ;(() => {
     'use strict';
