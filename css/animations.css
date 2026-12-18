@@ -191,3 +191,40 @@ html[data-theme="light"] #theme.nt-theme-morph > .sun {
     opacity: 1;
     transform: rotate(0deg) scale(1);
 }
+/* NT four effects v1 — append once to css/animations.css */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) { animation: nt4-out 150ms ease-in both; }
+    ::view-transition-new(root) { animation: nt4-in 210ms ease-out both; }
+    @supports not (view-transition-name: root) {
+        main.standalone { animation: nt4-in 210ms ease-out both; }
+    }
+    /* Keep the original hero layout. The grid sits behind the initials. */
+    .hero-visual::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        pointer-events: none;
+        background-image: linear-gradient(var(--blue) 1px, transparent 1px),
+                          linear-gradient(90deg, var(--blue) 1px, transparent 1px);
+        background-size: 32px 32px;
+        -webkit-mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+        mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+        opacity: .14;
+        animation: nt4-drift 18s linear infinite;
+    }
+    .hero-visual.nt-orbits-paused::before { animation-play-state: paused; }
+    #skills .skill .chips > span:active::before,
+    #contact .nt4-copy[data-done] svg { animation: nt4-pop 340ms ease-out; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #skills .skill .chips > span:hover::before { animation: nt4-pop 360ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+@keyframes nt4-out { to { opacity: 0; } }
+@keyframes nt4-in { from { opacity: 0; } to { opacity: 1; } }

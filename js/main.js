@@ -486,3 +486,121 @@
         initPremiumMotion();
     }
 })();
+// NT four effects v1 — append once to js/main.js
+;(() => {
+    function addCopyEmail() {
+        const row = document.querySelector('#contact .actions');
+        if (!row || row.querySelector('.nt4-copy')) return;
+        let address = '';
+        for (const link of row.querySelectorAll('a[href]')) {
+            try {
+                const url = new URL(link.href, document.baseURI);
+                const value = url.protocol === 'mailto:' ? decodeURIComponent(url.pathname)
+                    : url.hostname === 'mail.google.com' ? url.searchParams.get('to') : '';
+                if (value && /^[^\s,;@]+@[^\s,;@]+\.[^\s,;@]+$/.test(value.trim())) {
+                    address = value.trim();
+                    break;
+                }
+            } catch { /* Ignore malformed links. */ }
+        }
+        if (!address) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nt4-copy';
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('aria-hidden','true');
+        svg.setAttribute('fill','none');
+        svg.setAttribute('stroke','currentColor');
+        svg.setAttribute('stroke-width','1.8');
+        svg.setAttribute('stroke-linecap','round');
+        svg.setAttribute('stroke-linejoin','round');
+        const path = document.createElementNS(ns, 'path');
+        const copy = 'M9 9H21V21H9ZM15 6V3H3V15H6';
+        path.setAttribute('d',copy);
+        svg.append(path);
+        button.append(svg,'Copy Email');
+        const status = document.createElement('div');
+        status.className = 'nt4-copy-status';
+        status.setAttribute('role','status');
+        status.setAttribute('aria-live','polite');
+        row.append(button);
+        row.after(status);
+        let timer;
+        function reset() {
+            button.removeAttribute('data-done');
+            path.setAttribute('d',copy);
+            status.textContent = '';
+        }
+        button.addEventListener('click', async () => {
+            clearTimeout(timer);
+            reset();
+            try {
+                await navigator.clipboard.writeText(address);
+                path.setAttribute('d','M4 12L10 18L20 6');
+                button.setAttribute('data-done','');
+                status.textContent = 'Email copied!';
+                timer = setTimeout(reset, 2200);
+            } catch {
+                status.textContent = 'Select and copy this email: ' + address;
+            }
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addCopyEmail, { once: true });
+    } else addCopyEmail();
+})();
+// NT smooth wheel scrolling — append once at the bottom of js/main.js
+;(() => {
+  const root = document.documentElement;
+  if (root.dataset.ntWheel) return;
+  root.dataset.ntWheel = 'ready';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const mouse = matchMedia('(any-pointer: fine)');
+  const limit = () => Math.max(0, root.scrollHeight - innerHeight);
+  let target = 0, position = 0, frame = 0, last = 0;
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  function step(now) {
+    frame = 0;
+    if (reduced.matches || Math.abs(scrollY - position) > 2) return;
+    const dt = Math.max(1, Math.min(64, now - last));
+    last = now;
+    target = Math.min(limit(), target);
+    position += (target - position) * (1 - Math.exp(-dt / 115));
+    if (Math.abs(target - position) < 0.75) position = target;
+    window.scrollTo({top: position, behavior: 'instant'});
+    if (position !== target) frame = requestAnimationFrame(step);
+  }
+  window.addEventListener('wheel', event => {
+    if (reduced.matches || !mouse.matches || event.defaultPrevented ||
+        !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.altKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+        document.querySelector('dialog[open]')) { stop(); return; }
+    for (let el = event.target; el instanceof Element && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.matches('input, select, textarea, [contenteditable]') ||
+          (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) {
+        stop(); return;
+      }
+    }
+    const dy = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? innerHeight : 1);
+    const max = limit();
+    if (!max || (scrollY <= 0 && dy < 0) || (scrollY >= max && dy > 0)) {
+      stop(); return;
+    }
+    event.preventDefault();
+    if (!frame || Math.sign(dy) !== Math.sign(target - scrollY)) {
+      position = target = scrollY;
+      last = performance.now();
+    }
+    target = Math.max(0, Math.min(max, target + dy));
+    if (!frame) frame = requestAnimationFrame(step);
+  }, {passive: false});
+  for (const name of ['pointerdown','touchstart','keydown','hashchange','resize','pagehide','blur']) {
+    window.addEventListener(name, stop, {passive: true, capture: true});
+  }
+  reduced.addEventListener?.('change', stop);
+})();

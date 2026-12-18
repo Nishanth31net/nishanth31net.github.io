@@ -445,4 +445,55 @@ html[data-theme="light"] .footer {
     --nt-logo-display: block;
     --nt-brand-logo: url("https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/nodejs/nodejs-original.svg");
 }
+/* Copy Email Button Fix */
 
+#contact .actions .nt4-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: var(--primary);
+    color: #ffffff;
+
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+
+    padding: 13px 19px;
+    min-height: 50px;
+
+    font-size: 0.91rem;
+    font-weight: 650;
+    font-family: inherit;
+
+    cursor: pointer;
+    transition: transform 0.2s ease,
+                background 0.2s ease;
+}
+
+#contact .actions .nt4-copy svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke: currentColor;
+}
+
+#contact .actions .nt4-copy:hover {
+    transform: translateY(-2px);
+    background: #1d4ed8;
+}
+
+html[data-theme="light"] #contact .nt4-copy {
+    background: #4338ca;
+    border-color: #4338ca;
+}
+
+html[data-theme="light"] #contact .nt4-copy:hover {
+    background: #312e81;
+}
+
+#contact .actions .nt4-copy[data-done] {
+    background: #047857;
+    border-color: #047857;
+}
